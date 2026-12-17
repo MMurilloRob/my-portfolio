@@ -69,6 +69,9 @@
                            target="_blank" rel="noopener noreferrer" class="btn btn-outline">
                             <i class="fab fa-github"></i> GitHub
                         </a>
+                        <span *ngIf="active.note" class="private-note">
+                            <i class="fas fa-lock"></i> {{ active.note }}
+                        </span>
                     </div>
                 </div>
 

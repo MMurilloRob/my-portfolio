@@ -364,3 +364,15 @@
 @media (max-width: 768px) {
     .projects-page { padding: 1.5rem 1rem 3rem; }
 }
+
+.private-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--text-color);
+    opacity: 0.75;
+    padding: 0.4rem 0.8rem;
+    border: 1px dashed var(--border-color);
+    border-radius: 999px;
+}

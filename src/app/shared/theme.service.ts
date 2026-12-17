@@ -1,10 +1,11 @@
-import { Injectable } from '@angular/core';
+import { ApplicationRef, Injectable, inject } from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ThemeService {
   private theme: string;
+  private appRef = inject(ApplicationRef);
 
   constructor() {
     // Get the theme from localStorage or default to 'light-theme'
@@ -28,9 +29,24 @@ export class ThemeService {
     localStorage.setItem('theme', theme);
   }
 
-  // Toggle the theme between light and dark
+  // Toggle the theme between light and dark, cross-fading where the browser supports it
   toggleTheme() {
-    this.theme = this.theme === 'light-theme' ? 'dark-theme' : 'light-theme';
-    this.applyTheme(this.theme); // Apply the newly selected theme
+    const next = this.theme === 'light-theme' ? 'dark-theme' : 'light-theme';
+    const swap = () => {
+      this.theme = next;
+      this.applyTheme(next);
+      // The browser runs this callback outside Angular's zone; render now so the
+      // toggle icon is already updated in the "new" snapshot.
+      this.appRef.tick();
+    };
+
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!doc.startViewTransition || reduceMotion) {
+      swap();
+      return;
+    }
+    doc.startViewTransition(swap);
   }
 }

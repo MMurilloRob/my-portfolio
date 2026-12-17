@@ -11,14 +11,19 @@
             <input type="text" name="name" placeholder="Your Name" required ngModel #name="ngModel" />
             <input type="email" name="email" placeholder="Your Email" required email ngModel #email="ngModel" />
             <textarea name="message" placeholder="Your Message" rows="5" required ngModel #message="ngModel"></textarea>
-            <button type="submit">Send Message</button>
+            <!-- Spam honeypot for Web3Forms: invisible to people, bots fill it in -->
+            <input type="checkbox" name="botcheck" ngModel class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <button type="submit" [disabled]="sending">
+                <i *ngIf="sending" class="fas fa-circle-notch fa-spin"></i>
+                {{ sending ? 'Sending…' : 'Send Message' }}
+            </button>
         </form>
 
         <div class="contact-links">
             <a href="mailto:marmurillorobla@gmail.com">
                 <i class="fas fa-envelope"></i> marmurillorobla&#64;gmail.com
             </a>
-            <a href="https://github.com/Maxxiimiliano" target="_blank" rel="noopener noreferrer">
+            <a href="https://github.com/MMurilloRob" target="_blank" rel="noopener noreferrer">
                 <i class="fab fa-github"></i> GitHub
             </a>
             <a href="https://linkedin.com/in/mar-murillo-robla" target="_blank" rel="noopener noreferrer">
@@ -27,7 +32,7 @@
         </div>
 
         <div class="cv-download">
-            <a href="CV - Mar Murillo.pdf" download="CV - Mar Murillo">
+            <a href="CV - Mar Murillo.pdf" download="CV - Mar Murillo.pdf">
                 <button class="cv-button">
                     <i class="fas fa-download"></i> Download My CV
                 </button>
@@ -36,8 +41,9 @@
 
     </div>
 
-    <div class="toast" [ngClass]="{ show: showToast, error: formError, success: formSuccess }">
-        {{ formError ? 'Please fill out all fields correctly.' : 'Message sent successfully!' }}
+    <div class="toast" [ngClass]="[toastKind, showToast ? 'show' : '']" role="status" aria-live="polite">
+        <i class="fas" [ngClass]="toastKind === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'"></i>
+        <span>{{ toastText }}</span>
     </div>
 
 </div>

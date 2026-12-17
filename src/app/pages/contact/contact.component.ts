@@ -3,7 +3,15 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { fadeIn } from '../../animations/fade-in.animation';
-import emailjs from 'emailjs-com';
+
+type ToastKind = 'success' | 'error';
+
+interface ContactFormValue {
+  name: string;
+  email: string;
+  message: string;
+  botcheck?: boolean; // honeypot: hidden from people, bots tick it
+}
 
 @Component({
   selector: 'app-contact',
@@ -14,57 +22,63 @@ import emailjs from 'emailjs-com';
   animations: [fadeIn],
 })
 export class ContactComponent {
-  formSuccess = false;
-  formError = false;
+  sending = false;
   showToast = false;
+  toastKind: ToastKind = 'success';
+  toastText = '';
 
-  // This method is called when the form is submitted
-  onSubmit(form: NgForm) {
-    if (form.valid) {
-      const formData = form.value;
-      this.sendEmail(formData);
-      this.formSuccess = true;
-      this.formError = false;
-      this.triggerToast();
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
+
+  async onSubmit(form: NgForm): Promise<void> {
+    if (this.sending) return;
+
+    if (!form.valid) {
+      this.triggerToast('error', 'Please fill out all fields correctly.');
+      return;
+    }
+
+    this.sending = true;
+    try {
+      await this.sendEmail(form.value);
+      this.triggerToast('success', "Message sent! I'll get back to you soon.");
       form.resetForm();
-    } else {
-      this.formSuccess = false;
-      this.formError = true;
-      this.triggerToast();
+    } catch (error) {
+      console.error('Email sending failed:', error);
+      this.triggerToast('error', "Couldn't send your message. Please try again or email me directly.");
+    } finally {
+      this.sending = false;
     }
   }
 
-  // This method sends an email via EmailJS
-  private sendEmail(formData: any) {
-    const templateParams = {
-      from_name: formData.name,
-      from_email: formData.email,
-      message: formData.message,
-    };
+  // Web3Forms public access key: it only allows delivering to the inbox it was created for.
+  private static readonly WEB3FORMS_KEY = '4b3d7b2e-497b-4b9f-b2f6-221a3b7ec8f5';
 
-    // Replace 'your_service_id', 'your_template_id', and 'your_user_id' with actual values from EmailJS
-    emailjs
-      .send(
-        'service_x4n1weu',
-        'template_13xxq9m',
-        templateParams,
-        '4AKPcqJnpkc6QD-ys'
-      )
-      .then(
-        (response) => {
-          console.log('Email sent successfully:', response);
-        },
-        (error) => {
-          console.log('Email sending failed:', error);
-        }
-      );
+  private async sendEmail(formData: ContactFormValue): Promise<void> {
+    const response = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: ContactComponent.WEB3FORMS_KEY,
+        subject: `Portfolio contact from ${formData.name}`,
+        from_name: 'Mar Murillo Robla · Portfolio',
+        name: formData.name,
+        email: formData.email,
+        message: formData.message,
+        botcheck: formData.botcheck ?? false,
+      }),
+    });
+
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result?.success) {
+      throw new Error(result?.message ?? `Web3Forms responded with HTTP ${response.status}`);
+    }
   }
 
-  // This method triggers the toast message
-  private triggerToast() {
+  private triggerToast(kind: ToastKind, text: string): void {
+    this.toastKind = kind;
+    this.toastText = text;
     this.showToast = true;
-    setTimeout(() => {
-      this.showToast = false;
-    }, 3000); // Toast disappears after 3 seconds
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => (this.showToast = false), kind === 'error' ? 5000 : 3500);
   }
 }

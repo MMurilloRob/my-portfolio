@@ -14,6 +14,7 @@ interface Project {
   liveUrl: string;
   screenshots: string[];
   features: string[];
+  note?: string;
 }
 
 @Component({
@@ -33,7 +34,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
       image: 'carlease1.png',
       timeSpent: '15 weeks',
       role: 'Lead Developer',
-      github: 'https://github.com/Maxxiimiliano/grupo12_car_lease',
+      github: 'https://github.com/MMurilloRob/grupo12_car_lease',
       liveUrl: 'https://grupo12-car-lease.vercel.app/',
       screenshots: ['carlease1.png'],
       features: [
@@ -59,6 +60,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
       github: '',
       liveUrl: '',
       screenshots: ['fastflow1.png'],
+      note: 'Private repo · demo on request',
       features: [
         'Connect to any n8n self-hosted instance',
         'Configure LLM models for AI-powered workflow explanations and modifications',
